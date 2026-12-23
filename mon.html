@@ -41,6 +41,7 @@ h3{font-weight:900;font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:4
 .media{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;
   align-items:center;justify-content:center}
 .media img{display:block;width:100%;max-width:340px;height:auto}
+.media.two img{width:50%}
 .shown{margin:6px 2px 0;font-size:16px}
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 8px}
 .num{border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg)}
@@ -81,12 +82,43 @@ h3{font-weight:900;font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:4
   font-size:17px;color:var(--t1);background:var(--bg);border:2px solid var(--t1);border-radius:14px;cursor:pointer}
 footer{margin-top:28px;font-size:15px}
 footer p{margin:6px 0}
+/* navigation: plan switch + day row */
+.plans{display:flex;gap:8px;padding:10px 0 0}
+.plans a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 8px;
+  border:2px solid var(--green);border-radius:12px;font-weight:800;font-size:16px;color:var(--green);text-decoration:none}
+.plans a.on{background:var(--green);color:#fff}
+.days{display:flex;gap:6px;flex:1 1 auto;min-width:0}
+.days a{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 4px;
+  border:2px solid var(--greenline);border-radius:12px;font-weight:800;font-size:16px;color:var(--t1);text-decoration:none}
+.days a.on{background:var(--green);border-color:var(--green);color:#fff}
+.bar .count{font-size:15px;padding:6px 10px}
+/* week views */
+.dcard{display:block;color:var(--t1);text-decoration:none}
+.dcard .row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dcard h3{margin:2px 0 6px}
+.dcard .meta{margin:0;font-weight:700}
+.dcard p{margin:6px 0 0}
+.dcard .moves{margin:8px 0 0;padding-left:22px}
+.dcard .open{display:inline-block;margin-top:10px;font-weight:800;color:var(--green);text-decoration:underline;
+  text-underline-offset:3px}
+.chip{flex:none;font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-weight:700;font-size:15px;
+  border:2px solid var(--green);color:var(--green);background:#fff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.rec ul{margin:6px 0 0;padding-left:22px}
+.big{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-weight:700;font-size:48px;line-height:1.1;
+  color:var(--green);margin:6px 0 4px}
+.grp{margin:18px 0 0;font-size:19px;font-weight:900}
+.prog{margin:8px 0 0;padding:0;list-style:none}
+.prog li{padding:10px 0;border-top:1px solid var(--line)}
+.prog li b{display:block;font-weight:900}
+.link{font-weight:800;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.wrow .link{display:inline-block;margin-top:6px;padding:6px 0}
 
 </style>
 </head>
 <body>
 <div class="wrap">
-<div class="bar"><b>Monday</b><span class="count" data-count aria-live="polite">0/7 done</span></div>
+<nav class="plans" aria-label="Choose a plan"><a href="index.html" class="on" aria-current="page">Gym plan</a><a href="field.html">Field plan</a></nav>
+<div class="bar"><nav class="days" aria-label="Choose a day"><a href="index.html">Week</a><a href="mon.html" class="on" aria-current="page">Mon</a><a href="tue.html">Tue</a><a href="wed.html">Wed</a></nav><span class="count" data-ids="mon-warmup mon-goblet-squat mon-box-jumps mon-reverse-lunges mon-romanian-deadlifts mon-calf-raises mon-plank" aria-live="polite">0/7 done</span></div>
 <header>
   <div class="wm">⚽ Winter Gym Training Program</div>
   <h1>Monday · Explosive strength</h1>
@@ -176,7 +208,7 @@ footer p{margin:6px 0}
   <h2>Rules to remember</h2>
   <ul class="rules"><li>Never sacrifice technique to lift heavier.</li><li>Have a qualified adult or trainer supervise gym exercises.</li><li>Stop if you experience pain, dizziness, or unusual exhaustion.</li><li>Get 8–10 hours of sleep.</li><li>Eat regular, balanced meals and stay hydrated.</li><li>Don&#x27;t add extra hard workouts just to complete more exercises.</li></ul>
   <div class="tip"><p>Remember: you’re training to become a better winger, not a weightlifter. ⚽</p></div>
-  <button type="button" class="reset" id="reset">Reset Monday’s ticks</button>
+  <button type="button" class="reset" id="reset" data-reset="mon-warmup mon-goblet-squat mon-box-jumps mon-reverse-lunges mon-romanian-deadlifts mon-calf-raises mon-plank" data-confirm="Clear all of Monday’s ticks?">Reset Monday’s ticks</button>
 </section>
 <footer>
   <p>Your ticks are saved on this phone only. Nothing is sent anywhere.</p>
@@ -186,33 +218,36 @@ footer p{margin:6px 0}
 <script>
 (function(){
   var KEY='wgp:v1:ticks', mem={};
-  try{mem=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){mem={}}
+  function load(){try{var v=JSON.parse(localStorage.getItem(KEY)||'{}');mem=(v&&typeof v==='object')?v:{}}catch(e){}}
   function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}
   var ticks=[].slice.call(document.querySelectorAll('.tick'));
-  var counts=[].slice.call(document.querySelectorAll('[data-count]'));
+  var counts=[].slice.call(document.querySelectorAll('[data-ids]'));
   function paint(){
-    var done=0;
     ticks.forEach(function(b){
       var on=!!mem[b.getAttribute('data-id')];
-      if(on)done++;
       b.setAttribute('aria-pressed',on?'true':'false');
       b.querySelector('.box').textContent=on?'✓':'';
       b.querySelector('.lbl').textContent=on?b.getAttribute('data-on'):b.getAttribute('data-off');
     });
-    counts.forEach(function(c){c.textContent=done+'/'+ticks.length+' done'});
+    counts.forEach(function(c){
+      var ids=c.getAttribute('data-ids').split(' '),done=0;
+      ids.forEach(function(i){if(mem[i])done++});
+      c.textContent=done+'/'+ids.length+(c.hasAttribute('data-bare')?'':' done');
+    });
   }
   ticks.forEach(function(b){b.addEventListener('click',function(){
     var id=b.getAttribute('data-id');
     if(mem[id])delete mem[id];else mem[id]=1;
     save();paint();
   })});
-  var r=document.getElementById('reset');
-  if(r)r.addEventListener('click',function(){
-    if(!window.confirm('Clear all of Monday’s ticks?'))return;
-    ticks.forEach(function(b){delete mem[b.getAttribute('data-id')]});
+  [].slice.call(document.querySelectorAll('[data-reset]')).forEach(function(r){r.addEventListener('click',function(){
+    if(!window.confirm(r.getAttribute('data-confirm')))return;
+    r.getAttribute('data-reset').split(' ').forEach(function(i){delete mem[i]});
     save();paint();
-  });
-  paint();
+  })});
+  window.addEventListener('storage',function(e){if(e.key===KEY){load();paint()}});
+  window.addEventListener('pageshow',function(e){if(e.persisted){load();paint()}});
+  load();paint();
 })();
 </script>
 </body>
